@@ -1,0 +1,32 @@
+django==2.0
+django-threadlocals
+pymysql
+click
+requests
+xlrd==1.2.0
+django-cors-headers==2.4.0
+
+pycryptodome
+cryptography==41.0.4
+
+# Data analysis and report generation
+reportlab
+python-docx
+jinja2
+pandas
+numpy
+scipy
+pyyaml
+
+# Machine learning and advanced analytics
+scikit-learn>=1.3.0
+statsmodels>=0.14.0
+pmdarima>=2.0.3
+joblib>=1.3.2
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.12.2
+
+# Utilities
+pydantic>=2.0.0

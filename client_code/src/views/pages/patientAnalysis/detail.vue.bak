@@ -1,0 +1,1111 @@
+<template>
+    <div class="patient-detail-analysis-page">
+        <div class="breadcrumb-wrapper" style="width: 100%;">
+            <div class="bread_view">
+                <el-breadcrumb separator=">" class="breadcrumb">
+                    <el-breadcrumb-item class="first_breadcrumb" :to="{ path: '/' }">首页</el-breadcrumb-item>
+                    <el-breadcrumb-item :to="{ path: '/index/yonghuList' }">患者管理</el-breadcrumb-item>
+                    <el-breadcrumb-item>患者详情分析</el-breadcrumb-item>
+                </el-breadcrumb>
+            </div>
+            <div class="back_view">
+                <el-button class="back_btn" @click="backClick">返回</el-button>
+            </div>
+        </div>
+
+        <!-- 患者基础信息卡片 -->
+        <el-card class="patient-basic-card" shadow="hover">
+            <template #header>
+                <div class="card-header">
+                    <span class="card-title">患者基本信息</span>
+                    <el-tag :type="getRiskTagType(patientRiskLevel)" effect="dark">
+                        {{ patientRiskLevel || '未评估' }}
+                    </el-tag>
+                </div>
+            </template>
+
+            <el-descriptions :column="4" border size="medium">
+                <el-descriptions-item label="患者账号">{{ patientInfo.yonghuzhanghao || '--' }}</el-descriptions-item>
+                <el-descriptions-item label="姓名">{{ patientInfo.xingming || '--' }}</el-descriptions-item>
+                <el-descriptions-item label="性别">{{ patientInfo.xingbie || '--' }}</el-descriptions-item>
+                <el-descriptions-item label="年龄">{{ patientInfo.nianling || '--' }}</el-descriptions-item>
+                <el-descriptions-item label="身高">{{ patientInfo.shengao || '--' }} cm</el-descriptions-item>
+                <el-descriptions-item label="体重">{{ patientInfo.tizhong || '--' }} kg</el-descriptions-item>
+                <el-descriptions-item label="BMI">{{ patientBmi || '--' }}</el-descriptions-item>
+                <el-descriptions-item label="最近更新">
+                    {{ latestUpdateTime || '无记录' }}
+                </el-descriptions-item>
+            </el-descriptions>
+        </el-card>
+
+        <!-- 健康指标汇总 -->
+        <el-card class="health-metrics-card" shadow="hover">
+            <template #header>
+                <div class="card-header">
+                    <span class="card-title">健康指标汇总</span>
+                    <div class="header-actions">
+                        <el-button type="primary" size="small" @click="refreshMetrics">刷新数据</el-button>
+                        <el-button type="success" size="small" @click="generateQuickReport">快速生成报告</el-button>
+                    </div>
+                </div>
+            </template>
+
+            <div class="metrics-grid">
+                <!-- 血压指标 -->
+                <div class="metric-card" :class="getMetricStatusClass('blood_pressure')">
+                    <div class="metric-header">
+                        <el-icon class="metric-icon"><TrendCharts /></el-icon>
+                        <span class="metric-title">血压</span>
+                        <el-tag :type="getMetricTagType('blood_pressure')" size="small">
+                            {{ getMetricStatusText('blood_pressure') }}
+                        </el-tag>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">
+                            <span class="value">{{ bloodPressureValue || '--' }}</span>
+                            <span class="unit">mmHg</span>
+                        </div>
+                        <div class="metric-details">
+                            <div>收缩压: {{ systolicPressure || '--' }} mmHg</div>
+                            <div>舒张压: {{ diastolicPressure || '--' }} mmHg</div>
+                            <div>正常范围: 90-140/60-90 mmHg</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 血糖指标 -->
+                <div class="metric-card" :class="getMetricStatusClass('blood_sugar')">
+                    <div class="metric-header">
+                        <el-icon class="metric-icon"><Sugar /></el-icon>
+                        <span class="metric-title">血糖</span>
+                        <el-tag :type="getMetricTagType('blood_sugar')" size="small">
+                            {{ getMetricStatusText('blood_sugar') }}
+                        </el-tag>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">
+                            <span class="value">{{ bloodSugarValue || '--' }}</span>
+                            <span class="unit">mmol/L</span>
+                        </div>
+                        <div class="metric-details">
+                            <div>测量类型: {{ bloodSugarType || '--' }}</div>
+                            <div>正常范围: 3.9-6.1 mmol/L</div>
+                            <div>测量时间: {{ bloodSugarTime || '--' }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 血脂指标 -->
+                <div class="metric-card" :class="getMetricStatusClass('blood_lipid')">
+                    <div class="metric-header">
+                        <el-icon class="metric-icon"><DataLine /></el-icon>
+                        <span class="metric-title">血脂</span>
+                        <el-tag :type="getMetricTagType('blood_lipid')" size="small">
+                            {{ getMetricStatusText('blood_lipid') }}
+                        </el-tag>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-details">
+                            <div>总胆固醇: {{ cholesterolTotal || '--' }} mg/dL</div>
+                            <div>甘油三酯: {{ triglyceride || '--' }} mg/dL</div>
+                            <div>高密度脂蛋白: {{ hdl || '--' }} mg/dL</div>
+                            <div>低密度脂蛋白: {{ ldl || '--' }} mg/dL</div>
+                            <div>正常范围: 根据年龄调整</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 心率指标 -->
+                <div class="metric-card" :class="getMetricStatusClass('heart_rate')">
+                    <div class="metric-header">
+                        <el-icon class="metric-icon"><Monitor /></el-icon>
+                        <span class="metric-title">心率</span>
+                        <el-tag :type="getMetricTagType('heart_rate')" size="small">
+                            {{ getMetricStatusText('heart_rate') }}
+                        </el-tag>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">
+                            <span class="value">{{ heartRateValue || '--' }}</span>
+                            <span class="unit">次/分钟</span>
+                        </div>
+                        <div class="metric-details">
+                            <div>正常范围: 60-100 次/分钟</div>
+                            <div>测量时间: {{ heartRateTime || '--' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </el-card>
+
+        <!-- 趋势分析 -->
+        <el-card class="trend-analysis-card" shadow="hover">
+            <template #header>
+                <div class="card-header">
+                    <span class="card-title">健康趋势分析</span>
+                    <div class="time-range-selector">
+                        <el-radio-group v-model="trendTimeRange" size="small" @change="loadTrendData">
+                            <el-radio-button label="7d">近7天</el-radio-button>
+                            <el-radio-button label="30d">近30天</el-radio-button>
+                            <el-radio-button label="90d">近90天</el-radio-button>
+                            <el-radio-button label="all">全部</el-radio-button>
+                        </el-radio-group>
+                        <el-select v-model="selectedMetric" placeholder="选择指标" size="small" style="width: 120px; margin-left: 10px;" @change="loadTrendData">
+                            <el-option label="血压" value="blood_pressure"></el-option>
+                            <el-option label="血糖" value="blood_sugar"></el-option>
+                            <el-option label="心率" value="heart_rate"></el-option>
+                            <el-option label="体重" value="weight"></el-option>
+                        </el-select>
+                    </div>
+                </div>
+            </template>
+
+            <div class="trend-chart-container">
+                <div ref="trendChartRef" class="trend-chart" style="width: 100%; height: 400px;"></div>
+                <div v-if="trendAnalysis" class="trend-summary">
+                    <el-descriptions :column="2" border size="small">
+                        <el-descriptions-item label="趋势方向">
+                            <el-tag :type="trendAnalysis.direction === '上升' ? 'danger' : trendAnalysis.direction === '下降' ? 'success' : 'info'">
+                                {{ trendAnalysis.direction || '--' }}
+                            </el-tag>
+                        </el-descriptions-item>
+                        <el-descriptions-item label="变化幅度">{{ trendAnalysis.change_percent || '--' }}%</el-descriptions-item>
+                        <el-descriptions-item label="平均数值">{{ trendAnalysis.mean_value || '--' }}</el-descriptions-item>
+                        <el-descriptions-item label="预测趋势">{{ trendAnalysis.prediction || '--' }}</el-descriptions-item>
+                    </el-descriptions>
+                </div>
+                <div v-else class="no-data">
+                    <el-empty description="暂无趋势数据"></el-empty>
+                </div>
+            </div>
+        </el-card>
+
+        <!-- 异常记录 -->
+        <el-card class="anomaly-card" shadow="hover">
+            <template #header>
+                <div class="card-header">
+                    <span class="card-title">异常记录与预警</span>
+                    <el-badge :value="anomalyCount" :max="99" class="badge">
+                        <el-button type="warning" size="small" @click="viewAllAnomalies">查看全部</el-button>
+                    </el-badge>
+                </div>
+            </template>
+
+            <el-table :data="anomalyList" style="width: 100%" stripe>
+                <el-table-column prop="metric" label="指标" width="120">
+                    <template #default="{ row }">
+                        <div class="metric-cell">
+                            <el-icon :class="getMetricIconClass(row.metric)">
+                                <component :is="getMetricIcon(row.metric)" />
+                            </el-icon>
+                            <span>{{ row.metric_name }}</span>
+                        </div>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="value" label="测量值" width="120">
+                    <template #default="{ row }">
+                        <span :class="getValueClass(row.severity)">{{ row.value }} {{ row.unit }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="normal_range" label="正常范围" width="150"></el-table-column>
+                <el-table-column prop="severity" label="异常等级" width="100">
+                    <template #default="{ row }">
+                        <el-tag :type="getSeverityTagType(row.severity)" size="small">
+                            {{ getSeverityText(row.severity) }}
+                        </el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="time" label="测量时间" width="180"></el-table-column>
+                <el-table-column prop="suggestion" label="建议" min-width="200"></el-table-column>
+                <el-table-column label="操作" width="100" fixed="right">
+                    <template #default="{ row }">
+                        <el-button type="primary" link @click="viewAnomalyDetail(row)">详情</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+
+            <div v-if="anomalyList.length === 0" class="no-anomaly">
+                <el-empty description="暂无异常记录，患者健康状态良好"></el-empty>
+            </div>
+        </el-card>
+
+        <!-- 智能建议与一键分析 -->
+        <el-card class="ai-suggestions-card" shadow="hover">
+            <template #header>
+                <div class="card-header">
+                    <span class="card-title">智能建议与一键分析</span>
+                    <div class="header-actions">
+                        <el-button type="primary" :loading="analyzing" @click="runSmartAnalysis">
+                            <el-icon v-if="!analyzing"><MagicStick /></el-icon>
+                            一键智能分析
+                        </el-button>
+                        <el-button type="success" @click="generateReport">生成完整报告</el-button>
+                        <el-button type="info" @click="editSuggestions">编辑建议</el-button>
+                    </div>
+                </div>
+            </template>
+
+            <div v-if="aiSuggestions" class="suggestions-content">
+                <div class="risk-assessment">
+                    <h4>健康风险评估</h4>
+                    <el-progress
+                        :percentage="aiSuggestions.risk_score || 0"
+                        :status="getRiskProgressStatus(aiSuggestions.risk_level)"
+                        :stroke-width="16"
+                        :text-inside="true"
+                    />
+                    <div class="risk-details">
+                        <el-tag :type="getRiskTagType(aiSuggestions.risk_level)" size="large">
+                            {{ aiSuggestions.risk_level || '未评估' }}
+                        </el-tag>
+                        <span class="risk-reason">{{ aiSuggestions.risk_reason || '' }}</span>
+                    </div>
+                </div>
+
+                <div class="suggestions-list">
+                    <h4>健康建议</h4>
+                    <div v-if="aiSuggestions.suggestions && aiSuggestions.suggestions.length > 0">
+                        <div v-for="(suggestion, index) in aiSuggestions.suggestions" :key="index" class="suggestion-item">
+                            <el-alert
+                                :title="suggestion.title"
+                                :type="suggestion.type || 'info'"
+                                :closable="false"
+                                show-icon
+                            >
+                                {{ suggestion.content }}
+                            </el-alert>
+                        </div>
+                    </div>
+                    <div v-else class="no-suggestions">
+                        <el-empty description="暂无智能建议，请点击一键分析生成"></el-empty>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <el-button type="primary" plain @click="saveSuggestions">保存建议</el-button>
+                    <el-button type="success" plain @click="exportAnalysis">导出分析结果</el-button>
+                    <el-button type="warning" plain @click="scheduleFollowup">安排随访</el-button>
+                </div>
+            </div>
+            <div v-else class="no-analysis">
+                <el-empty description="尚未进行分析，点击一键智能分析开始">
+                    <template #image>
+                        <el-icon size="60"><MagicStick /></el-icon>
+                    </template>
+                </el-empty>
+            </div>
+        </el-card>
+    </div>
+</template>
+
+<script setup>
+import { ref, getCurrentInstance, onMounted, onUnmounted, nextTick, computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useStore } from 'vuex';
+import * as echarts from 'echarts';
+
+// 图标组件引入
+import {
+    TrendCharts,
+    Sugar,
+    DataLine,
+    Monitor,
+    MagicStick,
+    Warning,
+    SuccessFilled,
+    InfoFilled
+} from '@element-plus/icons-vue';
+
+const store = useStore();
+const context = getCurrentInstance()?.appContext.config.globalProperties;
+const route = useRoute();
+const router = useRouter();
+const baseUrl = ref(context?.$config?.url || '');
+
+// 基础数据
+const patientId = ref(route.query.patientId || route.query.id || '');
+const patientInfo = ref({});
+const patientRiskLevel = ref('');
+const patientBmi = ref('');
+const latestUpdateTime = ref('');
+
+// 健康指标数据
+const bloodPressureValue = ref('');
+const systolicPressure = ref('');
+const diastolicPressure = ref('');
+const bloodSugarValue = ref('');
+const bloodSugarType = ref('');
+const bloodSugarTime = ref('');
+const cholesterolTotal = ref('');
+const triglyceride = ref('');
+const hdl = ref('');
+const ldl = ref('');
+const heartRateValue = ref('');
+const heartRateTime = ref('');
+
+// 趋势分析
+const trendChartRef = ref(null);
+const trendChart = ref(null);
+const trendTimeRange = ref('30d');
+const selectedMetric = ref('blood_pressure');
+const trendAnalysis = ref(null);
+
+// 异常记录
+const anomalyList = ref([]);
+const anomalyCount = computed(() => anomalyList.value.length);
+
+// AI建议
+const aiSuggestions = ref(null);
+const analyzing = ref(false);
+
+// 初始化
+const init = () => {
+    if (!patientId.value) {
+        context?.$toolUtil.message('缺少患者ID参数', 'error');
+        router.back();
+        return;
+    }
+
+    loadPatientInfo();
+    loadHealthMetrics();
+    loadTrendData();
+    loadAnomalies();
+    loadAISuggestions();
+};
+
+// 加载患者信息
+const loadPatientInfo = async () => {
+    try {
+        const res = await context?.$http({
+            url: `yonghu/detail/${patientId.value}`,
+            method: 'get'
+        });
+
+        if (res.data.code === 200) {
+            patientInfo.value = res.data.data;
+            calculateBMI();
+        } else {
+            context?.$toolUtil.message('加载患者信息失败', 'error');
+        }
+    } catch (error) {
+        console.error('加载患者信息失败:', error);
+        context?.$toolUtil.message('加载患者信息失败', 'error');
+    }
+};
+
+// 计算BMI
+const calculateBMI = () => {
+    const height = parseFloat(patientInfo.value.shengao);
+    const weight = parseFloat(patientInfo.value.tizhong);
+
+    if (height && weight && height > 0) {
+        const heightInM = height / 100;
+        const bmi = weight / (heightInM * heightInM);
+        patientBmi.value = bmi.toFixed(1);
+    }
+};
+
+// 加载健康指标
+const loadHealthMetrics = async () => {
+    try {
+        const res = await context?.$http({
+            url: 'health_visualization/patient_metrics',
+            method: 'post',
+            data: { patient_id: patientId.value }
+        });
+
+        if (res.data.code === 200) {
+            updateMetricsFromResponse(res.data.data);
+        }
+    } catch (error) {
+        console.error('加载健康指标失败:', error);
+        // 降级方案：从健康数据列表获取
+        loadHealthDataFallback();
+    }
+};
+
+// 更新指标数据
+const updateMetricsFromResponse = (data) => {
+    if (data.blood_pressure) {
+        systolicPressure.value = data.blood_pressure.systolic;
+        diastolicPressure.value = data.blood_pressure.diastolic;
+        bloodPressureValue.value = `${systolicPressure.value}/${diastolicPressure.value}`;
+    }
+
+    if (data.blood_sugar) {
+        bloodSugarValue.value = data.blood_sugar.value;
+        bloodSugarType.value = data.blood_sugar.type;
+        bloodSugarTime.value = data.blood_sugar.time;
+    }
+
+    if (data.blood_lipid) {
+        cholesterolTotal.value = data.blood_lipid.total_cholesterol;
+        triglyceride.value = data.blood_lipid.triglyceride;
+        hdl.value = data.blood_lipid.hdl;
+        ldl.value = data.blood_lipid.ldl;
+    }
+
+    if (data.heart_rate) {
+        heartRateValue.value = data.heart_rate.value;
+        heartRateTime.value = data.heart_rate.time;
+    }
+
+    if (data.risk_level) {
+        patientRiskLevel.value = data.risk_level;
+    }
+
+    latestUpdateTime.value = data.latest_update || '';
+};
+
+// 降级方案：从健康数据列表获取
+const loadHealthDataFallback = async () => {
+    try {
+        const res = await context?.$http({
+            url: 'jiankangshuju/list',
+            method: 'post',
+            data: {
+                page: 1,
+                limit: 1,
+                sort: 'addtime',
+                order: 'desc',
+                yonghuzhanghao: patientId.value
+            }
+        });
+
+        if (res.data.code === 200 && res.data.data.list.length > 0) {
+            const latestData = res.data.data.list[0];
+            updateMetricsFromRawData(latestData);
+        }
+    } catch (error) {
+        console.error('降级方案失败:', error);
+    }
+};
+
+// 从原始数据更新指标
+const updateMetricsFromRawData = (data) => {
+    systolicPressure.value = data.xueyashousuoya;
+    diastolicPressure.value = data.xueyashuzhangya;
+    bloodPressureValue.value = `${systolicPressure.value}/${diastolicPressure.value}`;
+
+    bloodSugarValue.value = data.xuetangzhi;
+    bloodSugarTime.value = data.addtime;
+
+    heartRateValue.value = data.xinlv;
+    heartRateTime.value = data.addtime;
+
+    latestUpdateTime.value = data.addtime;
+};
+
+// 加载趋势数据
+const loadTrendData = async () => {
+    try {
+        const res = await context?.$http({
+            url: 'health_visualization/patient_trends',
+            method: 'post',
+            data: {
+                patient_id: patientId.value,
+                timeframe: trendTimeRange.value,
+                metrics: selectedMetric.value,
+                granularity: 'day'
+            }
+        });
+
+        if (res.data.code === 200) {
+            trendAnalysis.value = res.data.data.trend_analysis?.[selectedMetric.value];
+            renderTrendChart(res.data.data);
+        }
+    } catch (error) {
+        console.error('加载趋势数据失败:', error);
+        trendAnalysis.value = null;
+    }
+};
+
+// 渲染趋势图表
+const renderTrendChart = (data) => {
+    if (!trendChartRef.value) return;
+
+    // 销毁旧图表
+    if (trendChart.value) {
+        trendChart.value.dispose();
+    }
+
+    // 创建新图表
+    trendChart.value = echarts.init(trendChartRef.value);
+
+    const option = {
+        title: {
+            text: `${getMetricName(selectedMetric.value)}趋势分析`,
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'axis',
+            formatter: function(params) {
+                let result = params[0].name + '<br/>';
+                params.forEach(function(item) {
+                    result += item.marker + item.seriesName + ': ' + item.value + ' ' + getMetricUnit(selectedMetric.value) + '<br/>';
+                });
+                return result;
+            }
+        },
+        legend: {
+            data: [getMetricName(selectedMetric.value)],
+            top: 30
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: data.timeline || [],
+            axisLabel: {
+                rotate: 45
+            }
+        },
+        yAxis: {
+            type: 'value',
+            name: getMetricUnit(selectedMetric.value)
+        },
+        series: [
+            {
+                name: getMetricName(selectedMetric.value),
+                type: 'line',
+                data: data.trend_analysis?.[selectedMetric.value]?.values || [],
+                smooth: true,
+                lineStyle: {
+                    width: 3
+                },
+                itemStyle: {
+                    color: '#409EFF'
+                },
+                markLine: {
+                    silent: true,
+                    lineStyle: {
+                        color: '#F56C6C',
+                        type: 'dashed'
+                    },
+                    data: [
+                        {
+                            yAxis: getNormalRangeMin(selectedMetric.value),
+                            label: { show: true, formatter: '正常下限' }
+                        },
+                        {
+                            yAxis: getNormalRangeMax(selectedMetric.value),
+                            label: { show: true, formatter: '正常上限' }
+                        }
+                    ]
+                }
+            }
+        ]
+    };
+
+    trendChart.value.setOption(option);
+
+    // 响应窗口大小变化
+    window.addEventListener('resize', handleChartResize);
+};
+
+// 图表窗口大小变化处理
+const handleChartResize = () => {
+    if (trendChart.value) {
+        trendChart.value.resize();
+    }
+};
+
+// 加载异常数据
+const loadAnomalies = async () => {
+    try {
+        const res = await context?.$http({
+            url: 'health_analytics/anomalies',
+            method: 'post',
+            data: { patient_id: patientId.value }
+        });
+
+        if (res.data.code === 200) {
+            anomalyList.value = res.data.data.anomalies || [];
+        } else {
+            anomalyList.value = [];
+        }
+    } catch (error) {
+        console.error('加载异常数据失败:', error);
+        anomalyList.value = [];
+    }
+};
+
+// 加载AI建议
+const loadAISuggestions = async () => {
+    try {
+        const res = await context?.$http({
+            url: 'ai_assistant/recommendations',
+            method: 'post',
+            data: { patient_id: patientId.value }
+        });
+
+        if (res.data.code === 200) {
+            aiSuggestions.value = res.data.data;
+        }
+    } catch (error) {
+        console.error('加载AI建议失败:', error);
+    }
+};
+
+// 一键智能分析
+const runSmartAnalysis = async () => {
+    analyzing.value = true;
+    try {
+        const res = await context?.$http({
+            url: 'health_analytics/smart_analysis',
+            method: 'post',
+            data: { patient_id: patientId.value }
+        });
+
+        if (res.data.code === 200) {
+            context?.$toolUtil.message('智能分析完成', 'success');
+            // 更新所有数据
+            updateMetricsFromResponse(res.data.data);
+            trendAnalysis.value = res.data.data.trend_analysis?.[selectedMetric.value];
+            anomalyList.value = res.data.data.anomalies || [];
+            aiSuggestions.value = res.data.data.ai_suggestions;
+
+            // 重新渲染图表
+            if (trendChart.value) {
+                renderTrendChart(res.data.data);
+            }
+        } else {
+            context?.$toolUtil.message('分析失败: ' + res.data.msg, 'error');
+        }
+    } catch (error) {
+        console.error('智能分析失败:', error);
+        context?.$toolUtil.message('分析失败，请重试', 'error');
+    } finally {
+        analyzing.value = false;
+    }
+};
+
+// 生成报告
+const generateReport = async () => {
+    try {
+        const res = await context?.$http({
+            url: 'smart_report/generate',
+            method: 'post',
+            data: {
+                patient_id: patientId.value,
+                format: 'word',
+                include_history: true
+            }
+        });
+
+        if (res.data.code === 200) {
+            context?.$toolUtil.message('报告生成成功', 'success');
+            // 这里可以添加下载逻辑
+        } else {
+            context?.$toolUtil.message('报告生成失败: ' + res.data.msg, 'error');
+        }
+    } catch (error) {
+        console.error('生成报告失败:', error);
+        context?.$toolUtil.message('生成报告失败', 'error');
+    }
+};
+
+// 快速生成报告
+const generateQuickReport = () => {
+    context?.$toolUtil.message('快速报告功能开发中', 'info');
+};
+
+// 刷新数据
+const refreshMetrics = () => {
+    loadPatientInfo();
+    loadHealthMetrics();
+    loadTrendData();
+    loadAnomalies();
+    context?.$toolUtil.message('数据已刷新', 'success');
+};
+
+// 查看全部异常
+const viewAllAnomalies = () => {
+    // 可以跳转到专门的异常记录页面
+    context?.$toolUtil.message('查看全部异常功能开发中', 'info');
+};
+
+// 查看异常详情
+const viewAnomalyDetail = (row) => {
+    // 显示异常详情弹窗
+    context?.$toolUtil.message(`查看异常详情: ${row.metric_name}`, 'info');
+};
+
+// 编辑建议
+const editSuggestions = () => {
+    context?.$toolUtil.message('编辑建议功能开发中', 'info');
+};
+
+// 保存建议
+const saveSuggestions = () => {
+    context?.$toolUtil.message('保存建议功能开发中', 'info');
+};
+
+// 导出分析结果
+const exportAnalysis = () => {
+    context?.$toolUtil.message('导出分析结果功能开发中', 'info');
+};
+
+// 安排随访
+const scheduleFollowup = () => {
+    context?.$toolUtil.message('安排随访功能开发中', 'info');
+};
+
+// 返回
+const backClick = () => {
+    history.back();
+};
+
+// 工具函数
+const getMetricStatusClass = (metric) => {
+    // 根据指标状态返回CSS类
+    return 'metric-normal'; // 默认正常，实际应根据数据判断
+};
+
+const getMetricTagType = (metric) => {
+    // 根据指标状态返回标签类型
+    return 'success'; // 默认成功，实际应根据数据判断
+};
+
+const getMetricStatusText = (metric) => {
+    // 根据指标状态返回文本
+    return '正常'; // 默认正常，实际应根据数据判断
+};
+
+const getRiskTagType = (riskLevel) => {
+    switch (riskLevel) {
+        case '高风险': return 'danger';
+        case '中风险': return 'warning';
+        case '低风险': return 'success';
+        default: return 'info';
+    }
+};
+
+const getMetricIcon = (metric) => {
+    switch (metric) {
+        case 'blood_pressure': return TrendCharts;
+        case 'blood_sugar': return Sugar;
+        case 'heart_rate': return Monitor;
+        default: return DataLine;
+    }
+};
+
+const getMetricIconClass = (metric) => {
+    return `metric-icon-${metric}`;
+};
+
+const getValueClass = (severity) => {
+    switch (severity) {
+        case '严重': return 'value-severe';
+        case '中度': return 'value-moderate';
+        case '轻微': return 'value-mild';
+        default: return '';
+    }
+};
+
+const getSeverityTagType = (severity) => {
+    switch (severity) {
+        case '严重': return 'danger';
+        case '中度': return 'warning';
+        case '轻微': return 'info';
+        default: return '';
+    }
+};
+
+const getSeverityText = (severity) => {
+    return severity || '未知';
+};
+
+const getRiskProgressStatus = (riskLevel) => {
+    switch (riskLevel) {
+        case '高风险': return 'exception';
+        case '中风险': return 'warning';
+        case '低风险': return 'success';
+        default: return '';
+    }
+};
+
+const getMetricName = (metric) => {
+    switch (metric) {
+        case 'blood_pressure': return '血压';
+        case 'blood_sugar': return '血糖';
+        case 'heart_rate': return '心率';
+        case 'weight': return '体重';
+        default: return metric;
+    }
+};
+
+const getMetricUnit = (metric) => {
+    switch (metric) {
+        case 'blood_pressure': return 'mmHg';
+        case 'blood_sugar': return 'mmol/L';
+        case 'heart_rate': return '次/分钟';
+        case 'weight': return 'kg';
+        default: return '';
+    }
+};
+
+const getNormalRangeMin = (metric) => {
+    switch (metric) {
+        case 'blood_pressure': return 90; // 收缩压下限
+        case 'blood_sugar': return 3.9;
+        case 'heart_rate': return 60;
+        case 'weight': return 0; // 无下限
+        default: return 0;
+    }
+};
+
+const getNormalRangeMax = (metric) => {
+    switch (metric) {
+        case 'blood_pressure': return 140; // 收缩压上限
+        case 'blood_sugar': return 6.1;
+        case 'heart_rate': return 100;
+        case 'weight': return 200; // 示例值
+        default: return 100;
+    }
+};
+
+// 生命周期
+onMounted(() => {
+    init();
+});
+
+onUnmounted(() => {
+    // 清理图表
+    if (trendChart.value) {
+        trendChart.value.dispose();
+        trendChart.value = null;
+    }
+    // 移除事件监听
+    window.removeEventListener('resize', handleChartResize);
+});
+</script>
+
+<style lang="scss" scoped>
+.patient-detail-analysis-page {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+
+    .breadcrumb-wrapper {
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .time-range-selector {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .patient-basic-card,
+    .health-metrics-card,
+    .trend-analysis-card,
+    .anomaly-card,
+    .ai-suggestions-card {
+        margin-bottom: 20px;
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 15px;
+
+        .metric-card {
+            border: 1px solid #e4e7ed;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s;
+
+            &:hover {
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                transform: translateY(-2px);
+            }
+
+            &.metric-normal {
+                border-left: 4px solid #67c23a;
+            }
+
+            &.metric-warning {
+                border-left: 4px solid #e6a23c;
+            }
+
+            &.metric-danger {
+                border-left: 4px solid #f56c6c;
+            }
+
+            .metric-header {
+                display: flex;
+                align-items: center;
+                margin-bottom: 15px;
+
+                .metric-icon {
+                    font-size: 20px;
+                    margin-right: 10px;
+                    color: #409eff;
+                }
+
+                .metric-title {
+                    font-size: 16px;
+                    font-weight: bold;
+                    flex-grow: 1;
+                }
+            }
+
+            .metric-content {
+                .metric-value {
+                    display: flex;
+                    align-items: baseline;
+                    margin-bottom: 10px;
+
+                    .value {
+                        font-size: 24px;
+                        font-weight: bold;
+                        margin-right: 5px;
+                    }
+
+                    .unit {
+                        font-size: 14px;
+                        color: #909399;
+                    }
+                }
+
+                .metric-details {
+                    font-size: 14px;
+                    color: #606266;
+
+                    div {
+                        margin-bottom: 5px;
+                    }
+                }
+            }
+        }
+    }
+
+    .trend-chart-container {
+        margin-top: 15px;
+
+        .trend-chart {
+            margin-bottom: 20px;
+        }
+
+        .trend-summary {
+            margin-top: 20px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px 0;
+            color: #909399;
+        }
+    }
+
+    .anomaly-card {
+        .badge {
+            margin-right: 10px;
+        }
+
+        .metric-cell {
+            display: flex;
+            align-items: center;
+
+            .metric-icon {
+                margin-right: 8px;
+                font-size: 16px;
+            }
+        }
+
+        .value-severe {
+            color: #f56c6c;
+            font-weight: bold;
+        }
+
+        .value-moderate {
+            color: #e6a23c;
+            font-weight: bold;
+        }
+
+        .value-mild {
+            color: #409eff;
+            font-weight: bold;
+        }
+
+        .no-anomaly {
+            padding: 40px 0;
+            text-align: center;
+        }
+    }
+
+    .ai-suggestions-card {
+        .suggestions-content {
+            .risk-assessment {
+                margin-bottom: 30px;
+
+                h4 {
+                    margin-bottom: 15px;
+                    color: #303133;
+                }
+
+                .risk-details {
+                    display: flex;
+                    align-items: center;
+                    margin-top: 15px;
+                    gap: 15px;
+
+                    .risk-reason {
+                        color: #606266;
+                        font-size: 14px;
+                    }
+                }
+            }
+
+            .suggestions-list {
+                h4 {
+                    margin-bottom: 15px;
+                    color: #303133;
+                }
+
+                .suggestion-item {
+                    margin-bottom: 15px;
+                }
+
+                .no-suggestions {
+                    padding: 30px 0;
+                    text-align: center;
+                }
+            }
+
+            .action-buttons {
+                display: flex;
+                justify-content: center;
+                gap: 15px;
+                margin-top: 30px;
+            }
+        }
+
+        .no-analysis {
+            padding: 60px 0;
+            text-align: center;
+        }
+    }
+}
+</style>

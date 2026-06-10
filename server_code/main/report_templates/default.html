@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>患者健康分析报告</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+        }
+        .header h1 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            color: #495057;
+            border-left: 4px solid #007bff;
+            padding-left: 10px;
+            margin-top: 0;
+        }
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .info-table th, .info-table td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+        }
+        .info-table th {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        .risk-level {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        .risk-low {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .risk-medium {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .risk-high {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .recommendation {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .priority-high {
+            border-left-color: #dc3545;
+        }
+        .priority-medium {
+            border-left-color: #ffc107;
+        }
+        .footer {
+            text-align: right;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        .metric-item {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>患者健康分析报告</h1>
+        <p>基于医疗数据的深度分析与评估</p>
+    </div>
+
+    <div class="section">
+        <h2>一、患者基本信息</h2>
+        <table class="info-table">
+            <tr>
+                <th>姓名</th>
+                <td>{{ patient_info.name }}</td>
+            </tr>
+            <tr>
+                <th>性别</th>
+                <td>{{ patient_info.gender }}</td>
+            </tr>
+            <tr>
+                <th>年龄</th>
+                <td>{{ patient_info.age }}</td>
+            </tr>
+            <tr>
+                <th>身高(cm)</th>
+                <td>{{ patient_info.height }}</td>
+            </tr>
+            <tr>
+                <th>体重(kg)</th>
+                <td>{{ patient_info.weight }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>二、健康指标分析</h2>
+        {% if basic_metrics.calculated_metrics %}
+            {% if basic_metrics.calculated_metrics.bmi %}
+            <div class="metric-item">
+                <strong>BMI指数:</strong> {{ basic_metrics.calculated_metrics.bmi.bmi }} ({{ basic_metrics.calculated_metrics.bmi.category_cn }})
+            </div>
+            {% endif %}
+
+            {% if basic_metrics.calculated_metrics.blood_pressure %}
+            <div class="metric-item">
+                <strong>血压:</strong> {{ basic_metrics.calculated_metrics.blood_pressure.systolic }}/{{ basic_metrics.calculated_metrics.blood_pressure.diastolic }} mmHg ({{ basic_metrics.calculated_metrics.blood_pressure.category_cn }})
+            </div>
+            {% endif %}
+
+            {% if basic_metrics.calculated_metrics.blood_sugar %}
+            <div class="metric-item">
+                <strong>空腹血糖:</strong> {{ basic_metrics.calculated_metrics.blood_sugar.glucose }} mmol/L ({{ basic_metrics.calculated_metrics.blood_sugar.category_cn }})
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>三、健康风险评估</h2>
+        {% set risk_class = 'risk-high' if risk_assessment.risk_level in ['高危', '极高危'] else 'risk-medium' if risk_assessment.risk_level == '中危' else 'risk-low' %}
+        <div class="risk-level {{ risk_class }}">
+            总体风险等级: {{ risk_assessment.risk_level }}
+        </div>
+
+        {% if risk_assessment.risks %}
+        <h3>具体风险项:</h3>
+        <ul>
+            {% for risk in risk_assessment.risks %}
+            <li>{{ risk.type }}: {{ risk.description }} ({{ risk.level }})</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>未发现明显的健康风险因素。</p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>四、个性化健康建议</h2>
+        {% if recommendations %}
+            {% for rec in recommendations %}
+            <div class="recommendation {% if rec.priority == '高' %}priority-high{% elif rec.priority == '中' %}priority-medium{% endif %}">
+                <h3>{{ rec.category }} ({{ rec.priority }}优先级)</h3>
+                <p>{{ rec.content }}</p>
+                {% if rec.action_items %}
+                <h4>行动建议:</h4>
+                <ul>
+                    {% for action in rec.action_items %}
+                    <li>{{ action }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+        <p>当前健康状况良好，建议继续保持健康生活方式，定期体检。</p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>五、分析摘要</h2>
+        <p>{{ analysis_summary }}</p>
+    </div>
+
+    <div class="footer">
+        报告生成时间: {{ report_time }}
+    </div>
+</body>
+</html>

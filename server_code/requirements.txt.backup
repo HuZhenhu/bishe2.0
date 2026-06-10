@@ -1,0 +1,19 @@
+django==2.0
+django-threadlocals
+pymysql
+click
+requests
+xlrd==1.2.0
+django-cors-headers==2.4.0
+
+pycryptodome
+cryptography==41.0.4
+
+# 数据分析与报告生成
+reportlab
+python-docx
+jinja2
+pandas
+numpy
+scipy
+pyyaml

@@ -1,0 +1,517 @@
+/**
+ * 医疗健康数据分析系统 - 统一主题样式
+ *
+ * 包含：
+ * 1. 色彩系统（主色、风险等级色、功能色）
+ * 2. 间距规范
+ * 3. 卡片样式
+ * 4. 表格样式
+ * 5. 图表样式
+ * 6. 响应式断点
+ */
+
+// ============== 色彩系统 ==============
+
+// 主色调 - 医疗蓝
+$primary: #2563EB;
+$primary-light: #3B82F6;
+$primary-dark: #1D4ED8;
+$primary-bg: #EFF6FF;
+
+// 风险等级色
+$risk-high: #DC2626;      // 高危 - 红色
+$risk-medium: #F59E0B;    // 中危 - 橙色
+$risk-low: #10B981;       // 低危/正常 - 绿色
+$risk-normal: #6B7280;    // 正常 - 灰色
+
+// 功能色
+$success: #10B981;
+$warning: #F59E0B;
+$danger: #DC2626;
+$info: #3B82F6;
+
+// 背景色
+$bg-primary: #FFFFFF;
+$bg-secondary: #F8FAFC;
+$bg-tertiary: #F1F5F9;
+$bg-dark: #1F2937;
+
+// 边框色
+$border-light: #E2E8F0;
+$border-medium: #CBD5E1;
+$border-dark: #94A3B8;
+
+// 文字色
+$text-primary: #1F2937;
+$text-secondary: #4B5563;
+$text-tertiary: #6B7280;
+$text-muted: #9CA3AF;
+$text-inverse: #FFFFFF;
+
+// 图表专用色
+$chart-colors: (
+  'blood-pressure': #DC2626,
+  'blood-sugar': #8B5CF6,
+  'weight': #2563EB,
+  'heart-rate': #F59E0B,
+  'bmi': #10B981,
+  'cholesterol': #EC4899
+);
+
+// ============== 间距规范 ==============
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-2xl: 48px;
+
+// ============== 圆角规范 ==============
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-xl: 16px;
+$radius-full: 9999px;
+
+// ============== 阴影规范 ==============
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+// ============== 响应式断点 ==============
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-2xl: 1536px;
+
+// ============== 基础页面样式 ==============
+
+.page-container {
+  padding: $spacing-lg;
+  background: $bg-secondary;
+  min-height: calc(100vh - 120px);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: $spacing-lg;
+  background: $bg-primary;
+  padding: $spacing-lg;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+
+  .header-left {
+    .breadcrumb {
+      margin-bottom: $spacing-sm;
+    }
+
+    .page-title {
+      margin: $spacing-sm 0 0;
+      font-size: 22px;
+      font-weight: 600;
+      color: $text-primary;
+    }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+
+    .update-time {
+      color: $text-tertiary;
+      font-size: 14px;
+    }
+  }
+}
+
+// ============== 卡片样式 ==============
+
+.card {
+  background: $bg-primary;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-sm;
+  border: 1px solid $border-light;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: $shadow-md;
+  }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+  padding-bottom: $spacing-md;
+  border-bottom: 1px solid $border-light;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: $text-primary;
+
+    .el-icon {
+      color: $primary;
+    }
+  }
+}
+
+// ============== 统计卡片样式 ==============
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-lg;
+  margin-bottom: $spacing-lg;
+
+  @media (max-width: $breakpoint-xl) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: $breakpoint-sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-card {
+  background: $bg-primary;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-sm;
+  border-left: 4px solid $primary;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+
+  &.high-risk {
+    border-left-color: $risk-high;
+    .stat-value { color: $risk-high; }
+  }
+
+  &.medium-risk {
+    border-left-color: $risk-medium;
+    .stat-value { color: $risk-medium; }
+  }
+
+  &.normal {
+    border-left-color: $risk-low;
+    .stat-value { color: $risk-low; }
+  }
+
+  .stat-label {
+    font-size: 14px;
+    color: $text-tertiary;
+    margin-bottom: $spacing-sm;
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  .stat-trend {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    margin-top: $spacing-sm;
+    font-size: 12px;
+
+    &.up { color: $danger; }
+    &.down { color: $success; }
+  }
+}
+
+// ============== 表格样式 ==============
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    padding: $spacing-md;
+    text-align: left;
+    border-bottom: 1px solid $border-light;
+  }
+
+  th {
+    background: $bg-secondary;
+    font-weight: 600;
+    color: $text-secondary;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  td {
+    color: $text-primary;
+  }
+
+  tbody tr {
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: $bg-secondary;
+    }
+  }
+}
+
+// ============== 风险标签样式 ==============
+
+.risk-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-full;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.high {
+    background: rgba($risk-high, 0.1);
+    color: $risk-high;
+  }
+
+  &.medium {
+    background: rgba($risk-medium, 0.1);
+    color: $risk-medium;
+  }
+
+  &.low, &.normal {
+    background: rgba($risk-low, 0.1);
+    color: $risk-low;
+  }
+}
+
+// ============== 图表容器样式 ==============
+
+.chart-container {
+  height: 300px;
+  width: 100%;
+  position: relative;
+}
+
+.chart-card {
+  background: $bg-primary;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-sm;
+
+  .chart-container {
+    height: 280px;
+  }
+
+  .chart-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: $spacing-md;
+    padding-top: $spacing-md;
+    border-top: 1px solid $border-light;
+
+    .stat-item {
+      text-align: center;
+
+      label {
+        display: block;
+        font-size: 12px;
+        color: $text-tertiary;
+        margin-bottom: $spacing-xs;
+      }
+
+      .value {
+        font-size: 20px;
+        font-weight: 600;
+        color: $text-primary;
+
+        &.highlight { color: $primary; }
+        &.danger { color: $danger; }
+        &.success { color: $success; }
+        &.warning { color: $warning; }
+      }
+
+      .unit {
+        font-size: 12px;
+        color: $text-muted;
+        margin-left: 2px;
+      }
+    }
+  }
+}
+
+// ============== 预警列表样式 ==============
+
+.alert-list {
+  .alert-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-md;
+    border-radius: $radius-md;
+    margin-bottom: $spacing-sm;
+    background: $bg-secondary;
+    transition: all 0.15s ease;
+    cursor: pointer;
+
+    &:hover {
+      background: $bg-tertiary;
+    }
+
+    &.critical {
+      background: rgba($danger, 0.05);
+      border-left: 3px solid $danger;
+    }
+
+    &.warning {
+      background: rgba($warning, 0.05);
+      border-left: 3px solid $warning;
+    }
+
+    .alert-content {
+      flex: 1;
+
+      .patient-name {
+        font-weight: 600;
+        color: $text-primary;
+      }
+
+      .alert-detail {
+        font-size: 13px;
+        color: $text-tertiary;
+        margin-top: 2px;
+      }
+    }
+
+    .alert-time {
+      font-size: 12px;
+      color: $text-muted;
+    }
+  }
+}
+
+// ============== 进度条样式 ==============
+
+.progress-bar {
+  height: 8px;
+  background: $bg-tertiary;
+  border-radius: $radius-full;
+  overflow: hidden;
+
+  .progress-fill {
+    height: 100%;
+    border-radius: $radius-full;
+    transition: width 0.3s ease;
+
+    &.high { background: $risk-high; }
+    &.medium { background: $risk-medium; }
+    &.low { background: $risk-low; }
+  }
+}
+
+// ============== 建议卡片样式 ==============
+
+.advice-card {
+  background: $bg-secondary;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-bottom: $spacing-md;
+
+  .advice-header {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-sm;
+
+    .advice-type {
+      padding: 2px 8px;
+      border-radius: $radius-sm;
+      font-size: 11px;
+      font-weight: 600;
+
+      &.urgent {
+        background: rgba($danger, 0.1);
+        color: $danger;
+      }
+
+      &.important {
+        background: rgba($warning, 0.1);
+        color: $warning;
+      }
+
+      &.normal {
+        background: rgba($info, 0.1);
+        color: $info;
+      }
+    }
+  }
+
+  .advice-title {
+    font-weight: 600;
+    color: $text-primary;
+    margin-bottom: $spacing-xs;
+  }
+
+  .advice-detail {
+    font-size: 13px;
+    color: $text-tertiary;
+    line-height: 1.5;
+  }
+}
+
+// ============== 工具类 ==============
+
+.text-primary { color: $text-primary; }
+.text-secondary { color: $text-secondary; }
+.text-tertiary { color: $text-tertiary; }
+.text-muted { color: $text-muted; }
+.text-success { color: $success; }
+.text-warning { color: $warning; }
+.text-danger { color: $danger; }
+
+.bg-primary { background-color: $bg-primary; }
+.bg-secondary { background-color: $bg-secondary; }
+
+.font-bold { font-weight: 600; }
+.font-normal { font-weight: 400; }
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+
+.gap-sm { gap: $spacing-sm; }
+.gap-md { gap: $spacing-md; }
+.gap-lg { gap: $spacing-lg; }
+
+.mt-sm { margin-top: $spacing-sm; }
+.mt-md { margin-top: $spacing-md; }
+.mt-lg { margin-top: $spacing-lg; }
+.mb-sm { margin-bottom: $spacing-sm; }
+.mb-md { margin-bottom: $spacing-md; }
+.mb-lg { margin-bottom: $spacing-lg; }
+
+.p-sm { padding: $spacing-sm; }
+.p-md { padding: $spacing-md; }
+.p-lg { padding: $spacing-lg; }
+
+.rounded { border-radius: $radius-md; }
+.rounded-lg { border-radius: $radius-lg; }
+
+.shadow { box-shadow: $shadow-sm; }
+.shadow-md { box-shadow: $shadow-md; }
+.shadow-lg { box-shadow: $shadow-lg; }

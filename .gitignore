@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Python virtual environments
+venv/
+venv2/
+env/
+.env
+__pycache__/
+*.py[cod]
+*.pyo
+
+# IDE and editor configs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing and linting caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+cookies.txt
+cookies_curl.txt
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Claude Code
+.claude/
+.codex/
+
+# Playwright
+.playwright-cli/
+
+# Django
+*.log
+db.sqlite3
+media/
+staticfiles/
+
+# Distribution
+dist/
+build/
+*.egg-info/

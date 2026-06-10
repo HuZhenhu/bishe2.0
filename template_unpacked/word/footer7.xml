@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<w:ftr xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:wpsCustomData="http://www.wps.cn/officeDocument/2013/wpsCustomData" mc:Ignorable="w14 w15 wp14">
+  <w:p w14:paraId="74C42FF4">
+    <w:pPr>
+      <w:pStyle w:val="17"/>
+      <w:ind w:firstLine="360"/>
+      <w:jc w:val="center"/>
+    </w:pPr>
+    <w:r>
+      <mc:AlternateContent>
+        <mc:Choice Requires="wps">
+          <w:drawing>
+            <wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" relativeHeight="251665408" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">
+              <wp:simplePos x="0" y="0"/>
+              <wp:positionH relativeFrom="margin">
+                <wp:align>center</wp:align>
+              </wp:positionH>
+              <wp:positionV relativeFrom="paragraph">
+                <wp:posOffset>0</wp:posOffset>
+              </wp:positionV>
+              <wp:extent cx="1828800" cy="1828800"/>
+              <wp:effectExtent l="0" t="0" r="0" b="0"/>
+              <wp:wrapNone/>
+              <wp:docPr id="50" name="文本框 10"/>
+              <wp:cNvGraphicFramePr/>
+              <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                <a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+                  <wps:wsp>
+                    <wps:cNvSpPr txBox="1"/>
+                    <wps:spPr>
+                      <a:xfrm>
+                        <a:off x="0" y="0"/>
+                        <a:ext cx="1828800" cy="1828800"/>
+                      </a:xfrm>
+                      <a:prstGeom prst="rect">
+                        <a:avLst/>
+                      </a:prstGeom>
+                      <a:noFill/>
+                      <a:ln>
+                        <a:noFill/>
+                      </a:ln>
+                    </wps:spPr>
+                    <wps:txbx>
+                      <w:txbxContent>
+                        <w:p w14:paraId="419FE256">
+                          <w:pPr>
+                            <w:pStyle w:val="17"/>
+                            <w:ind w:firstLine="360"/>
+                            <w:jc w:val="center"/>
+                          </w:pPr>
+                          <w:r>
+                            <w:fldChar w:fldCharType="begin"/>
+                          </w:r>
+                          <w:r>
+                            <w:instrText xml:space="preserve">PAGE   \* MERGEFORMAT</w:instrText>
+                          </w:r>
+                          <w:r>
+                            <w:fldChar w:fldCharType="separate"/>
+                          </w:r>
+                          <w:r>
+                            <w:rPr>
+                              <w:lang w:val="zh-CN"/>
+                            </w:rPr>
+                            <w:t>2</w:t>
+                          </w:r>
+                          <w:r>
+                            <w:fldChar w:fldCharType="end"/>
+                          </w:r>
+                        </w:p>
+                      </w:txbxContent>
+                    </wps:txbx>
+                    <wps:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0">
+                      <a:spAutoFit/>
+                    </wps:bodyPr>
+                  </wps:wsp>
+                </a:graphicData>
+              </a:graphic>
+            </wp:anchor>
+          </w:drawing>
+        </mc:Choice>
+        <mc:Fallback>
+          <w:pict>
+            <v:shape id="文本框 10" o:spid="_x0000_s1026" o:spt="202" type="#_x0000_t202" style="position:absolute;left:0pt;margin-top:0pt;height:144pt;width:144pt;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-wrap-style:none;z-index:251665408;mso-width-relative:page;mso-height-relative:page;" filled="f" stroked="f" coordsize="21600,21600" o:gfxdata="UEsDBAoAAAAAAIdO4kAAAAAAAAAAAAAAAAAEAAAAZHJzL1BLAwQUAAAACACHTuJAzql5uc8AAAAF&#10;AQAADwAAAGRycy9kb3ducmV2LnhtbE2PMWvDMBCF90L/g7hAt0ZOhtY4ljMEsnRLWgrdFOtimUgn&#10;IymO/e9zLYV2Oe7xjnffq7eTd2LEmPpAClbLAgRSG0xPnYKP9/1zCSJlTUa7QKhgxgTb5vGh1pUJ&#10;NzrgeMyd4BBKlVZgcx4qKVNr0eu0DAMSe+cQvc4sYydN1DcO906ui+JFet0Tf7B6wJ3F9nK8egWv&#10;02fAIeEOv85jG20/l+5tVuppsSo2IDJO+e8YvvEZHRpmOoUrmSScAi6SfyZ767JkefpdZFPL//TN&#10;HVBLAwQUAAAACACHTuJA3wljvsIBAACPAwAADgAAAGRycy9lMm9Eb2MueG1srVPNjtMwEL4j8Q6W&#10;79RpJVAVNV2BqkUrrQBp4QFcx24s+U8et0lfYPcNOHHhznP1ORg7aQvLZQ9cnPHM+Jv5vpmsbgZr&#10;yEFG0N41dD6rKJFO+Fa7XUO/fb19s6QEEnctN97Jhh4l0Jv161erPtRy4TtvWhkJgjio+9DQLqVQ&#10;Mwaik5bDzAfpMKh8tDzhNe5YG3mP6NawRVW9Y72PbYheSAD0bsYgnRDjSwC9UlrIjRd7K10aUaM0&#10;PCEl6HQAui7dKiVF+qwUyERMQ5FpKicWQXubT7Ze8XoXeei0mFrgL2nhGSfLtcOiF6gNT5zso/4H&#10;ymoRPXiVZsJbNhIpiiCLefVMm4eOB1m4oNQQLqLD/4MVnw5fItFtQ9+iJI5bnPjp+9Ppx6/Tz0cy&#10;LwL1AWrMewiYmYYPfsC1ycJlP6Az8x5UtPmLjAjGEet4kVcOiYj8aLlYLisMCYydL4jDrs9DhPRR&#10;ekuy0dCI8yuy8sM9pDH1nJKrOX+rjSkzNO4vB2JmD7v2mK00bIep8a1vj8inx9E31OGmU2LuHCqL&#10;/aWzEc/GdjJyDQjv9wkLl34y6gg1FcM5FUbTTuVF+PNesq7/0fo3UEsDBAoAAAAAAIdO4kAAAAAA&#10;AAAAAAAAAAAGAAAAX3JlbHMvUEsDBBQAAAAIAIdO4kCKFGY80QAAAJQBAAALAAAAX3JlbHMvLnJl&#10;bHOlkMFqwzAMhu+DvYPRfXGawxijTi+j0GvpHsDYimMaW0Yy2fr28w6DZfS2o36h7xP//vCZFrUi&#10;S6RsYNf1oDA78jEHA++X49MLKKk2e7tQRgM3FDiMjw/7My62tiOZYxHVKFkMzLWWV63FzZisdFQw&#10;t81EnGxtIwddrLvagHro+2fNvxkwbpjq5A3wyQ+gLrfSzH/YKTomoal2jpKmaYruHlUHtmWO7sg2&#10;4Ru5RrMcsBrwLBoHalnXfgR9X7/7p97TRz7jutV+h4zrj1dvuhy/AFBLAwQUAAAACACHTuJAfubl&#10;IPcAAADhAQAAEwAAAFtDb250ZW50X1R5cGVzXS54bWyVkUFOwzAQRfdI3MHyFiVOu0AIJemCtEtA&#10;qBxgZE8Si2RseUxob4+TthtEkVjaM/+/J7vcHMZBTBjYOqrkKi+kQNLOWOoq+b7fZQ9ScAQyMDjC&#10;Sh6R5aa+vSn3R48sUpq4kn2M/lEp1j2OwLnzSGnSujBCTMfQKQ/6AzpU66K4V9pRRIpZnDtkXTbY&#10;wucQxfaQrk8mAQeW4um0OLMqCd4PVkNMpmoi84OSnQl5Si473FvPd0lDql8J8+Q64Jx7SU8TrEHx&#10;CiE+w5g0lAmsjPuigFP+d8lsOXLm2tZqzJvATYq94XSxutaOa9c4/d/y7ZK6dKvlg+pvUEsBAhQA&#10;FAAAAAgAh07iQH7m5SD3AAAA4QEAABMAAAAAAAAAAQAgAAAAKgQAAFtDb250ZW50X1R5cGVzXS54&#10;bWxQSwECFAAKAAAAAACHTuJAAAAAAAAAAAAAAAAABgAAAAAAAAAAABAAAAAMAwAAX3JlbHMvUEsB&#10;AhQAFAAAAAgAh07iQIoUZjzRAAAAlAEAAAsAAAAAAAAAAQAgAAAAMAMAAF9yZWxzLy5yZWxzUEsB&#10;AhQACgAAAAAAh07iQAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAQAAAAAAAAAGRycy9QSwECFAAUAAAA&#10;CACHTuJAzql5uc8AAAAFAQAADwAAAAAAAAABACAAAAAiAAAAZHJzL2Rvd25yZXYueG1sUEsBAhQA&#10;FAAAAAgAh07iQN8JY77CAQAAjwMAAA4AAAAAAAAAAQAgAAAAHgEAAGRycy9lMm9Eb2MueG1sUEsF&#10;BgAAAAAGAAYAWQEAAFIFAAAAAA==&#10;">
+              <v:fill on="f" focussize="0,0"/>
+              <v:stroke on="f"/>
+              <v:imagedata o:title=""/>
+              <o:lock v:ext="edit" aspectratio="f"/>
+              <v:textbox inset="0mm,0mm,0mm,0mm" style="mso-fit-shape-to-text:t;">
+                <w:txbxContent>
+                  <w:p w14:paraId="419FE256">
+                    <w:pPr>
+                      <w:pStyle w:val="17"/>
+                      <w:ind w:firstLine="360"/>
+                      <w:jc w:val="center"/>
+                    </w:pPr>
+                    <w:r>
+                      <w:fldChar w:fldCharType="begin"/>
+                    </w:r>
+                    <w:r>
+                      <w:instrText xml:space="preserve">PAGE   \* MERGEFORMAT</w:instrText>
+                    </w:r>
+                    <w:r>
+                      <w:fldChar w:fldCharType="separate"/>
+                    </w:r>
+                    <w:r>
+                      <w:rPr>
+                        <w:lang w:val="zh-CN"/>
+                      </w:rPr>
+                      <w:t>2</w:t>
+                    </w:r>
+                    <w:r>
+                      <w:fldChar w:fldCharType="end"/>
+                    </w:r>
+                  </w:p>
+                </w:txbxContent>
+              </v:textbox>
+            </v:shape>
+          </w:pict>
+        </mc:Fallback>
+      </mc:AlternateContent>
+    </w:r>
+  </w:p>
+  <w:p w14:paraId="25708EDD">
+    <w:pPr>
+      <w:pStyle w:val="17"/>
+      <w:tabs>
+        <w:tab w:val="center" w:pos="4355"/>
+        <w:tab w:val="clear" w:pos="4153"/>
+        <w:tab w:val="clear" w:pos="8306"/>
+      </w:tabs>
+      <w:ind w:right="360" w:firstLine="0" w:firstLineChars="0"/>
+    </w:pPr>
+  </w:p>
+</w:ftr>

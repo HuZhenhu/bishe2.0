@@ -1,0 +1,412 @@
+# -*- coding: utf-8 -*-
+"""
+健康报告API - 为用户生成个人健康数据汇总和个性化建议
+"""
+import statistics
+from datetime import datetime, timedelta
+from django.http import JsonResponse
+from .models import jiankangshuju
+from .utils import Auth, Common
+from .system_code import system_error_code, normal_code, mes, crud_error_code
+from .CustomJsonEncoder import CustomJsonEncoder
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class HealthReportAPI:
+    """健康报告API类"""
+
+    def __init__(self):
+        self.auth = Auth()
+        self.common = Common()
+
+    def _parse_request(self, request) -> dict:
+        """解析请求参数"""
+        self.request = request
+        req_dict = request.session.get("req_dict", {})
+        if request.method == "POST":
+            import json
+            try:
+                post_data = json.loads(request.body.decode('utf-8'))
+                req_dict.update(post_data)
+            except:
+                post_data = request.POST.dict()
+                req_dict.update(post_data)
+        return req_dict
+
+    def _success_response(self, data: dict) -> JsonResponse:
+        """成功响应"""
+        msg = {"code": normal_code, "msg": mes.normal_code, "data": data}
+        return JsonResponse(msg, encoder=CustomJsonEncoder)
+
+    def _error_response(self, code: int, message: str) -> JsonResponse:
+        """错误响应"""
+        msg = {"code": code, "msg": message, "data": {}}
+        return JsonResponse(msg, encoder=CustomJsonEncoder)
+
+    def _safe_float(self, value, default=0.0) -> float:
+        """安全转换为浮点数"""
+        if value is None:
+            return default
+        try:
+            return float(value)
+        except (ValueError, TypeError):
+            return default
+
+    def get_patient_report(self, request) -> JsonResponse:
+        """
+        获取患者健康报告
+        返回：各项指标概览、变化趋势、个性化建议
+        """
+        try:
+            req_dict = self._parse_request(request)
+
+            # 获取当前登录患者账号
+            session_table = request.session.get('params', {}).get('loginTable')
+            current_user = request.session.get('params', {})
+
+            # 根据登录类型获取患者ID
+            if session_table == 'yonghu':
+                patient_id = current_user.get('yonghuzhanghao') or current_user.get('zhanghao')
+            elif session_table == 'yisheng':
+                # 医生查看自己的健康报告
+                patient_id = current_user.get('zhanghao')
+            else:
+                patient_id = req_dict.get('huanzhe')
+
+            if not patient_id:
+                return self._error_response(system_error_code, "缺少患者ID")
+
+            # 获取该患者最近30天的健康数据
+            end_date = datetime.now()
+            start_date = end_date - timedelta(days=30)
+
+            records = jiankangshuju.objects.filter(
+                huanzhe=patient_id,
+                addtime__gte=start_date,
+                addtime__lte=end_date
+            ).order_by('-addtime')
+
+            if not records:
+                # 没有数据，返回空报告
+                data = {
+                    'patient_id': patient_id,
+                    'patient_name': records[0].xingming if records else '',
+                    'record_count': 0,
+                    'period': '30天',
+                    'summary': {
+                        'bp': {'latest': None, 'avg': None, 'trend': '稳定', 'change': 0},
+                        'bs': {'latest': None, 'avg': None, 'trend': '稳定', 'change': 0},
+                        'weight': {'latest': None, 'avg': None, 'trend': '稳定', 'change': 0},
+                        'heart_rate': {'latest': None, 'avg': None, 'trend': '稳定'},
+                        'cholesterol': {'latest': None, 'avg': None, 'trend': '稳定'},
+                    },
+                    'latest_record': None,
+                    'advice': '暂无健康数据，建议定期记录健康数据以便获得个性化建议。'
+                }
+                return self._success_response(data)
+
+            # 提取各项指标
+            bp_records = [r for r in records if r.xueyashousuoya and r.xueyashuzhangya]
+            bs_records = [r for r in records if r.xuetangzhi]
+            weight_records = [r for r in records if r.tizhong]
+            hr_records = [r for r in records if r.xinlv]
+            chol_records = [r for r in records if r.danguchun]
+
+            # 计算血压统计
+            bp_summary = self._calculate_bp_summary(bp_records)
+
+            # 计算血糖统计
+            bs_summary = self._calculate_bs_summary(bs_records)
+
+            # 计算体重统计
+            weight_summary = self._calculate_weight_summary(weight_records)
+
+            # 计算心率统计
+            hr_summary = self._calculate_hr_summary(hr_records)
+
+            # 计算胆固醇统计
+            chol_summary = self._calculate_chol_summary(chol_records)
+
+            # 生成个性化建议
+            advice = self._generate_personalized_advice(
+                bp_summary, bs_summary, weight_summary, hr_summary, chol_summary, records
+            )
+
+            # 获取最新记录
+            latest = records[0]
+
+            data = {
+                'patient_id': patient_id,
+                'patient_name': latest.xingming or '',
+                'gender': latest.xingbie or '',
+                'age': latest.nianling or '',
+                'record_count': len(records),
+                'period': '30天',
+                'date_range': {
+                    'start': start_date.strftime('%Y-%m-%d'),
+                    'end': end_date.strftime('%Y-%m-%d')
+                },
+                'summary': {
+                    'bp': bp_summary,
+                    'bs': bs_summary,
+                    'weight': weight_summary,
+                    'heart_rate': hr_summary,
+                    'cholesterol': chol_summary,
+                },
+                'latest_record': {
+                    'addtime': latest.addtime.strftime('%Y-%m-%d %H:%M') if latest.addtime else None,
+                    'xueyashousuoya': latest.xueyashousuoya,
+                    'xueyashuzhangya': latest.xueyashuzhangya,
+                    'xuetangzhi': latest.xuetangzhi,
+                    'tizhong': latest.tizhong,
+                    'xinlv': latest.xinlv,
+                    'danguchun': latest.danguchun,
+                },
+                'advice': advice
+            }
+
+            return self._success_response(data)
+
+        except Exception as e:
+            logger.error(f"获取健康报告失败: {e}")
+            return self._error_response(system_error_code, f"获取健康报告失败: {str(e)}")
+
+    def _calculate_bp_summary(self, bp_records):
+        """计算血压统计"""
+        if not bp_records:
+            return {'latest': None, 'avg': None, 'trend': '稳定', 'change': 0, 'status': '无数据'}
+
+        latest = bp_records[0]
+        systolic_vals = [self._safe_float(r.xueyashousuoya) for r in bp_records if r.xueyashousuoya]
+        diastolic_vals = [self._safe_float(r.xueyashuzhangya) for r in bp_records if r.xueyashuzhangya]
+
+        latest_sys = self._safe_float(latest.xueyashousuoya)
+        latest_dia = self._safe_float(latest.xueyashuzhangya)
+
+        avg_sys = round(statistics.mean(systolic_vals), 1) if systolic_vals else 0
+        avg_dia = round(statistics.mean(diastolic_vals), 1) if diastolic_vals else 0
+
+        # 计算趋势（最近3次平均值 vs 前3次平均值）
+        trend = '稳定'
+        change = 0
+        if len(systolic_vals) >= 6:
+            recent_avg = statistics.mean(systolic_vals[:3])
+            older_avg = statistics.mean(systolic_vals[-3:])
+            change = round(recent_avg - older_avg, 1)
+            if change > 5:
+                trend = '上升'
+            elif change < -5:
+                trend = '下降'
+
+        # 状态评估
+        status = '正常'
+        if latest_sys >= 140 or latest_dia >= 90:
+            status = '偏高'
+        elif latest_sys < 90 or latest_dia < 60:
+            status = '偏低'
+
+        return {
+            'latest': f'{int(latest_sys)}/{int(latest_dia)}',
+            'avg': f'{int(avg_sys)}/{int(avg_dia)}',
+            'trend': trend,
+            'change': change,
+            'status': status,
+            'systolic': latest_sys,
+            'diastolic': latest_dia
+        }
+
+    def _calculate_bs_summary(self, bs_records):
+        """计算血糖统计"""
+        if not bs_records:
+            return {'latest': None, 'avg': None, 'trend': '稳定', 'change': 0, 'status': '无数据'}
+
+        latest = bs_records[0]
+        bs_vals = [self._safe_float(r.xuetangzhi) for r in bs_records if r.xuetangzhi]
+
+        latest_bs = self._safe_float(latest.xuetangzhi)
+        avg_bs = round(statistics.mean(bs_vals), 2) if bs_vals else 0
+
+        # 计算趋势
+        trend = '稳定'
+        change = 0
+        if len(bs_vals) >= 6:
+            recent_avg = statistics.mean(bs_vals[:3])
+            older_avg = statistics.mean(bs_vals[-3:])
+            change = round(recent_avg - older_avg, 2)
+            if change > 0.5:
+                trend = '上升'
+            elif change < -0.5:
+                trend = '下降'
+
+        # 状态评估
+        status = '正常'
+        if latest_bs >= 7.0:
+            status = '偏高'
+        elif latest_bs < 3.9:
+            status = '偏低'
+
+        return {
+            'latest': latest_bs,
+            'avg': avg_bs,
+            'trend': trend,
+            'change': change,
+            'status': status
+        }
+
+    def _calculate_weight_summary(self, weight_records):
+        """计算体重统计"""
+        if not weight_records:
+            return {'latest': None, 'avg': None, 'trend': '稳定', 'change': 0, 'status': '无数据'}
+
+        latest = weight_records[0]
+        weight_vals = [self._safe_float(r.tizhong) for r in weight_records if r.tizhong]
+
+        latest_weight = self._safe_float(latest.tizhong)
+        avg_weight = round(statistics.mean(weight_vals), 1) if weight_vals else 0
+
+        # 计算趋势
+        trend = '稳定'
+        change = 0
+        if len(weight_vals) >= 6:
+            recent_avg = statistics.mean(weight_vals[:3])
+            older_avg = statistics.mean(weight_vals[-3:])
+            change = round(recent_avg - older_avg, 1)
+            if change > 1:
+                trend = '上升'
+            elif change < -1:
+                trend = '下降'
+
+        # 状态评估（基于BMI）
+        height = self._safe_float(latest.shengao)
+        status = '正常'
+        if height > 0:
+            bmi = latest_weight / ((height / 100) ** 2)
+            if bmi >= 28:
+                status = '肥胖'
+            elif bmi >= 24:
+                status = '超重'
+            elif bmi < 18.5:
+                status = '偏瘦'
+
+        return {
+            'latest': latest_weight,
+            'avg': avg_weight,
+            'trend': trend,
+            'change': change,
+            'status': status,
+            'height': height
+        }
+
+    def _calculate_hr_summary(self, hr_records):
+        """计算心率统计"""
+        if not hr_records:
+            return {'latest': None, 'avg': None, 'trend': '稳定', 'status': '无数据'}
+
+        latest = hr_records[0]
+        hr_vals = [self._safe_float(r.xinlv) for r in hr_records if r.xinlv]
+
+        latest_hr = self._safe_float(latest.xinlv)
+        avg_hr = round(statistics.mean(hr_vals)) if hr_vals else 0
+
+        # 状态评估
+        status = '正常'
+        if latest_hr > 100:
+            status = '过快'
+        elif latest_hr < 60:
+            status = '过缓'
+
+        return {
+            'latest': int(latest_hr),
+            'avg': avg_hr,
+            'trend': '稳定',
+            'status': status
+        }
+
+    def _calculate_chol_summary(self, chol_records):
+        """计算胆固醇统计"""
+        if not chol_records:
+            return {'latest': None, 'avg': None, 'trend': '稳定', 'status': '无数据'}
+
+        latest = chol_records[0]
+        chol_vals = [self._safe_float(r.danguchun) for r in chol_records if r.danguchun]
+
+        latest_chol = self._safe_float(latest.danguchun)
+        avg_chol = round(statistics.mean(chol_vals)) if chol_vals else 0
+
+        # 状态评估
+        status = '正常'
+        if latest_chol >= 240:
+            status = '偏高'
+        elif latest_chol >= 200:
+            status = '边缘偏高'
+
+        return {
+            'latest': int(latest_chol),
+            'avg': avg_chol,
+            'trend': '稳定',
+            'status': status
+        }
+
+    def _generate_personalized_advice(self, bp, bs, weight, hr, chol, records):
+        """生成个性化建议"""
+        advice_list = []
+
+        # 血压建议
+        if bp['status'] == '偏高':
+            advice_list.append(f"血压{bp['latest']}偏高，建议减少盐分摄入，增加适度运动，如每天快走30分钟。")
+        elif bp['status'] == '偏低':
+            advice_list.append(f"血压{bp['latest']}偏低，建议适当增加水分摄入，避免突然站立。")
+        elif bp['trend'] == '上升':
+            advice_list.append(f"血压呈上升趋势，建议密切关注并调整饮食习惯。")
+        elif bp['trend'] == '下降' and bp['status'] == '正常':
+            advice_list.append("血压控制良好，请继续保持当前的生活方式。")
+
+        # 血糖建议
+        if bs['status'] == '偏高':
+            advice_list.append(f"血糖{bp['latest']}mmol/L偏高，建议减少甜食和精制碳水化合物摄入，增加蔬菜和全谷物。")
+        elif bs['status'] == '偏低':
+            advice_list.append(f"血糖偏低，建议身边备些糖果或饼干以防低血糖。")
+        elif bs['trend'] == '上升':
+            advice_list.append("血糖有上升趋势，建议减少高糖食物摄入。")
+        elif bs['status'] == '正常' and bs['trend'] == '稳定':
+            advice_list.append("血糖控制稳定，请继续保持健康饮食习惯。")
+
+        # 体重建议
+        if weight['status'] == '肥胖':
+            advice_list.append("体重属于肥胖范围，建议制定减重计划，目标是每月减重2-4斤。")
+        elif weight['status'] == '超重':
+            advice_list.append("体重超重，建议适当控制饮食并增加运动量。")
+        elif weight['trend'] == '上升':
+            advice_list.append("体重有上升趋势，建议注意饮食均衡。")
+        elif weight['trend'] == '下降' and weight['status'] == '正常':
+            advice_list.append("体重呈下降趋势，请确保营养摄入充足。")
+
+        # 心率建议
+        if hr['status'] == '过快':
+            advice_list.append(f"心率偏快（{hr['latest']}次/分钟），建议减少咖啡因摄入，保持充足睡眠。")
+        elif hr['status'] == '过缓':
+            advice_list.append(f"心率偏慢（{hr['latest']}次/分钟），建议适度增加有氧运动。")
+
+        # 胆固醇建议
+        if chol['status'] == '偏高':
+            advice_list.append(f"胆固醇偏高（{chol['latest']}mg/dL），建议减少高脂肪食物摄入，多吃鱼类和蔬菜。")
+        elif chol['status'] == '边缘偏高':
+            advice_list.append(f"胆固醇边缘偏高（{chol['latest']}mg/dL），建议调整饮食结构。")
+
+        # 汇总建议
+        if not advice_list:
+            advice_list.append("您的各项健康指标总体稳定，请继续保持健康的生活方式：均衡饮食、适度运动、充足休息。")
+
+        return "；".join(advice_list)
+
+
+# 创建API实例
+health_report_api = HealthReportAPI()
+
+
+# 导出的视图函数
+def health_report_patient(request):
+    """获取患者健康报告"""
+    return health_report_api.get_patient_report(request)

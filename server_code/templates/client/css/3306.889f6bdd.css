@@ -1,0 +1,201 @@
+
+.smart-report-page[data-v-2b4ae73a] {
+    padding: 20px;
+}
+.report-container[data-v-2b4ae73a] {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.report-card[data-v-2b4ae73a], .preview-card[data-v-2b4ae73a], .result-card[data-v-2b4ae73a] {
+    margin-bottom: 20px;
+}
+.card-header[data-v-2b4ae73a] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.card-title[data-v-2b4ae73a] {
+    font-size: 18px;
+    font-weight: bold;
+}
+.smart-form[data-v-2b4ae73a] {
+    margin-top: 20px;
+}
+.form-item-large[data-v-2b4ae73a] {
+    margin-bottom: 30px;
+}
+.full-width[data-v-2b4ae73a] {
+    width: 100%;
+}
+.patient-option[data-v-2b4ae73a] {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+}
+.patient-name[data-v-2b4ae73a] {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+.patient-info[data-v-2b4ae73a] {
+    font-size: 12px;
+    color: #666;
+    margin-right: 10px;
+}
+.patient-details[data-v-2b4ae73a] {
+    margin-top: 15px;
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+}
+.tip-icon[data-v-2b4ae73a] {
+    margin-left: 8px;
+    color: #909399;
+    cursor: help;
+}
+.advanced-options[data-v-2b4ae73a] {
+    margin: 20px 0;
+}
+.action-buttons[data-v-2b4ae73a] {
+    margin-top: 30px;
+    text-align: center;
+}
+.generate-btn[data-v-2b4ae73a] {
+    padding: 12px 30px;
+}
+.btn-icon[data-v-2b4ae73a] {
+    margin-right: 8px;
+}
+
+/* 分析结果样式 */
+.risk-overview[data-v-2b4ae73a] {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+.risk-level-display[data-v-2b4ae73a] {
+    margin: 15px 0;
+}
+.risk-progress[data-v-2b4ae73a] {
+    margin-bottom: 10px;
+}
+.risk-text[data-v-2b4ae73a] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.risk-label[data-v-2b4ae73a] {
+    font-weight: bold;
+}
+.risk-value[data-v-2b4ae73a] {
+    font-size: 18px;
+    font-weight: bold;
+}
+.risk-low[data-v-2b4ae73a] {
+    color: #67c23a;
+}
+.risk-medium[data-v-2b4ae73a] {
+    color: #e6a23c;
+}
+.risk-high[data-v-2b4ae73a] {
+    color: #f56c6c;
+}
+.risk-very-high[data-v-2b4ae73a] {
+    color: #c00;
+}
+.risk-count[data-v-2b4ae73a] {
+    color: #666;
+    font-size: 14px;
+}
+.risk-items[data-v-2b4ae73a] {
+    margin-top: 15px;
+}
+.risk-tag[data-v-2b4ae73a] {
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+.health-metrics[data-v-2b4ae73a] {
+    margin: 30px 0;
+}
+.metric-card[data-v-2b4ae73a] {
+    text-align: center;
+    padding: 20px;
+    background: white;
+    border: 1px solid #ebeef5;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+.metric-card[data-v-2b4ae73a]:hover {
+    box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
+}
+.metric-title[data-v-2b4ae73a] {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+.metric-value[data-v-2b4ae73a] {
+    font-size: 24px;
+    font-weight: bold;
+    color: #409eff;
+    margin-bottom: 5px;
+}
+.metric-category[data-v-2b4ae73a] {
+    font-size: 14px;
+    color: #67c23a;
+}
+.recommendations[data-v-2b4ae73a] {
+    margin: 30px 0;
+}
+.action-items[data-v-2b4ae73a] {
+    margin-top: 15px;
+}
+.action-items h4[data-v-2b4ae73a] {
+    margin-bottom: 10px;
+    color: #333;
+}
+.action-items ul[data-v-2b4ae73a] {
+    padding-left: 20px;
+}
+.action-items li[data-v-2b4ae73a] {
+    margin-bottom: 8px;
+    color: #555;
+}
+.summary[data-v-2b4ae73a] {
+    padding: 20px;
+    background: #f0f9ff;
+    border-radius: 8px;
+    border-left: 4px solid #409eff;
+}
+.summary h3[data-v-2b4ae73a] {
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+.summary p[data-v-2b4ae73a] {
+    margin: 0;
+    line-height: 1.6;
+    color: #333;
+}
+
+/* 生成结果样式 */
+.result-content[data-v-2b4ae73a] {
+    padding: 20px;
+}
+.result-details[data-v-2b4ae73a] {
+    text-align: left;
+    margin: 20px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+.result-details p[data-v-2b4ae73a] {
+    margin: 10px 0;
+    font-size: 16px;
+}
+.result-actions[data-v-2b4ae73a] {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
